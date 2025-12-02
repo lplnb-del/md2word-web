@@ -18,4 +18,5 @@ COPY frontend ./frontend
 EXPOSE 8000
 
 # 设置启动命令，使用uvicorn运行FastAPI应用
+# 强制指定host为0.0.0.0确保外部可访问，端口为8000
 CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
