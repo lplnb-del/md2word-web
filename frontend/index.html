@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown2Docx-Web</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<!-- highlight.js -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<!-- 支持多种编程语言的高亮 -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/html.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/css.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Markdown2Docx-Web</h1>
+            <button id="exportBtn" class="btn-export">导出为 Word</button>
+        </header>
+        
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="panel-header">
+                    <h2>Markdown 编辑</h2>
+                </div>
+                <textarea id="markdownInput" placeholder="在此输入 Markdown 文本..."></textarea>
+            </div>
+            
+            <div class="right-panel">
+                <div class="panel-header">
+                    <h2>实时预览</h2>
+                </div>
+                <div id="htmlPreview"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
