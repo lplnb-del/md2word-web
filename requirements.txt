@@ -3,3 +3,5 @@ uvicorn
 python-multipart
 python-docx
 markdown
+openai
+python-dotenv

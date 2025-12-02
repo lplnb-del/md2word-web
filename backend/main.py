@@ -7,6 +7,8 @@ from docx.oxml.ns import qn
 import markdown
 import os
 import tempfile
+from dotenv import load_dotenv
+from openai import OpenAI
 
 # 创建 FastAPI 应用
 app = FastAPI()
@@ -19,6 +21,17 @@ app.add_middleware(
     allow_methods=["*"],  # 允许所有 HTTP 方法
     allow_headers=["*"],  # 允许所有 HTTP 头
 )
+
+# 加载环境变量
+# 确保从当前脚本所在目录加载.env文件
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"))
+
+# 初始化 OpenAI 客户端（兼容豆包 API）
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+    base_url=os.getenv("OPENAI_BASE_URL", "https://ark.cn-beijing.volces.com/api/coding/v3")
+)
+
 
 @app.post("/convert")
 async def convert_markdown_to_docx(markdown_text: str = Form(...)):
@@ -96,3 +109,38 @@ async def convert_markdown_to_docx(markdown_text: str = Form(...)):
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers={"Content-Disposition": "attachment; filename=output.docx"}
     )
+
+
+@app.post("/polish")
+async def polish_markdown(markdown_text: str = Form(...)):
+    """
+    AI 润色 Markdown 文本
+    """
+    try:
+        # 调用 AI API 润色文本
+        response = client.chat.completions.create(
+            model=os.getenv("AI_MODEL", "doubao-seed-code-preview-latest"),
+            messages=[
+                {
+                    "role": "system",
+                    "content": "你是资深编辑。请润色用户的 Markdown 文本，修正错别字，优化语气，保持原 Markdown 格式不变。直接输出结果，不要啰嗦。"
+                },
+                {
+                    "role": "user",
+                    "content": markdown_text
+                }
+            ]
+        )
+        
+        # 提取润色后的文本
+        polished_text = response.choices[0].message.content
+        
+        return {
+            "success": True,
+            "polished_text": polished_text
+        }
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e)
+        }

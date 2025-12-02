@@ -59,6 +59,27 @@ body {
     background-color: var(--btn-hover);
 }
 
+.btn-polish {
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-left: 10px;
+}
+
+.btn-polish:hover {
+    background-color: #45a049;
+}
+
+.btn-polish:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
 .main-content {
     display: flex;
     gap: 20px;
