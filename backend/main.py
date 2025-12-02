@@ -1,6 +1,9 @@
 from fastapi import FastAPI, Form
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import RedirectResponse
+import os
 from docx import Document
 from docx.shared import Inches, Pt
 from docx.oxml.ns import qn
@@ -12,6 +15,14 @@ from openai import OpenAI
 
 # 创建 FastAPI 应用
 app = FastAPI()
+
+# 配置静态文件服务
+app.mount("/static", StaticFiles(directory="frontend"), name="static")
+
+# 配置根路径重定向到前端页面
+@app.get("/")
+async def root():
+    return RedirectResponse(url="/static/index.html")
 
 # 配置 CORS 中间件
 app.add_middleware(
