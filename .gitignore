@@ -2,3 +2,5 @@ venv/
 __pycache__/
 .DS_Store
 .env
+md2word.db
+test_api.py

@@ -5,3 +5,7 @@ python-docx
 markdown
 openai
 python-dotenv
+sqlalchemy
+passlib[bcrypt]
+python-jose[cryptography]
+requests
