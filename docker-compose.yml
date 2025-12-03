@@ -10,3 +10,5 @@ services:
     restart: unless-stopped
     environment:
       - PYTHONUNBUFFERED=1
+      # 挂载SQLite数据库文件到容器外，实现数据持久化
+      - ./md2word.db:/app/md2word.db
