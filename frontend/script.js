@@ -21,6 +21,44 @@ const logoutBtn = document.getElementById('logoutBtn');
 let isLoginMode = true; // true: 登录模式, false: 注册模式
 let authToken = localStorage.getItem('authToken') || null;
 
+
+// 辅助函数：在光标位置插入文本
+function insertTextAtCursor(text, position = null) {
+    const editor = document.getElementById('markdownInput');
+
+    // 设置插入位置
+    const insertPos = position !== null ? position : editor.selectionStart;
+
+    // 保存滚动位置
+    const scrollTop = editor.scrollTop;
+
+    // 拼接新内容
+    const newContent = editor.value.substring(0, insertPos) + text + editor.value.substring(insertPos);
+
+    // 更新编辑器内容
+    editor.value = newContent;
+
+    // 设置光标位置
+    const newCursorPos = insertPos + text.length;
+    editor.setSelectionRange(newCursorPos, newCursorPos);
+
+    // 恢复滚动位置
+    editor.scrollTop = scrollTop;
+
+    // 更新预览
+    updatePreview();
+}
+
+// 辅助函数：更新预览
+function updatePreview() {
+    const markdownText = markdownInput.value;
+    const html = marked.parse(markdownText);
+    htmlPreview.innerHTML = html;
+
+    // 重新执行 highlight.js
+    hljs.highlightAll();
+}
+
 // 配置 marked.js
 marked.setOptions({
     renderer: new marked.Renderer(),
@@ -63,7 +101,8 @@ exportBtn.addEventListener('click', async function() {
         formData.append('markdown_text', markdownText);
         
         // 发送请求到后端
-        const response = await fetch('http://localhost:8000/convert', {
+        // 使用相对路径而不是完整 URL
+        const response = await fetch('/convert', {
             method: 'POST',
             body: formData
         });
@@ -114,7 +153,7 @@ polishBtn.addEventListener('click', async function() {
         formData.append('markdown_text', markdownText);
         
         // 发送请求到后端，携带 JWT Token
-        const response = await fetch('http://localhost:8000/polish', {
+        const response = await fetch('/polish', {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${authToken}`
@@ -157,13 +196,17 @@ polishBtn.addEventListener('click', async function() {
 // 页面加载完成后检查登录状态
 document.addEventListener('DOMContentLoaded', function() {
     checkAuthStatus();
+    // 确保初始模式是登录模式
+    isLoginMode = true;
+    switchToLoginMode();
+
 });
 
 // 检查用户认证状态
 async function checkAuthStatus() {
     if (authToken) {
         try {
-            const response = await fetch('http://localhost:8000/users/me', {
+            const response = await fetch('/users/me', {
                 headers: {
                     'Authorization': `Bearer ${authToken}`
                 }
@@ -199,6 +242,8 @@ function showLoginButton() {
 // 登录/注册弹窗控制
 loginBtn.addEventListener('click', function() {
     isLoginMode = true;
+    authForm.reset();
+    authBtn.disabled = false;
     switchToLoginMode();
     authModal.style.display = 'block';
 });
@@ -217,6 +262,10 @@ window.addEventListener('click', function(event) {
 // 切换登录/注册模式
 switchBtn.addEventListener('click', function() {
     isLoginMode = !isLoginMode;
+    // 清空表单
+    authForm.reset();
+    // 重置按钮状态
+    authBtn.disabled = false;
     if (isLoginMode) {
         switchToLoginMode();
     } else {
@@ -227,6 +276,7 @@ switchBtn.addEventListener('click', function() {
 function switchToLoginMode() {
     modalTitle.textContent = '登录';
     authBtn.textContent = '登录';
+    authBtn.disabled = false;
     switchText.textContent = '还没有账号？';
     switchBtn.textContent = '注册';
     registerFields.style.display = 'none';
@@ -235,6 +285,7 @@ function switchToLoginMode() {
 function switchToRegisterMode() {
     modalTitle.textContent = '注册';
     authBtn.textContent = '注册';
+    authBtn.disabled = false;
     switchText.textContent = '已有账号？';
     switchBtn.textContent = '登录';
     registerFields.style.display = 'block';
@@ -244,9 +295,25 @@ function switchToRegisterMode() {
 authForm.addEventListener('submit', async function(e) {
     e.preventDefault();
     
-    const username = document.getElementById('username').value;
-    const password = document.getElementById('password').value;
-    const email = document.getElementById('registerEmail')?.value;
+    // 防止重复提交
+    if (authBtn.disabled) {
+        return;
+    }
+    
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const email = document.getElementById('registerEmail')?.value.trim();
+    
+    // 基础验证
+    if (!username || !password) {
+        alert('用户名和密码不能为空');
+        return;
+    }
+    
+    if (!isLoginMode && !email) {
+        alert('邮箱不能为空');
+        return;
+    }
     
     if (isLoginMode) {
         await login(username, password);
@@ -260,8 +327,8 @@ async function register(username, password, email) {
     try {
         authBtn.textContent = '注册中...';
         authBtn.disabled = true;
-        
-        const response = await fetch('http://localhost:8000/register', {
+
+        const response = await fetch('/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -304,12 +371,12 @@ async function login(username, password) {
     try {
         authBtn.textContent = '登录中...';
         authBtn.disabled = true;
-        
+
         const formData = new FormData();
         formData.append('username', username);
         formData.append('password', password);
-        
-        const response = await fetch('http://localhost:8000/token', {
+
+        const response = await fetch('/token', {
             method: 'POST',
             body: formData
         });

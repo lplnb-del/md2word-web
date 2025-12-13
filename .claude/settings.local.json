@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "autoApproveCommands": [
+      "npm test", "npm run lint", "npm run format", "npm list",
+      "git status", "git diff", "git branch", "git log", "git add .",
+      "ls -R", "cat", "echo", "pwd"
+    ],
+    "denyCommands": [
+      "rm -rf /", "rm -rf .git", "rm -rf .env",
+      "git push origin main", "git reset --hard",
+      "docker system prune", "shutdown", "reboot"
+    ],
+    "allowedTools": [
+      "Edit",
+      "Bash(git:*)",
+      "Bash(npm:*)",
+      "Bash(pip:*)",
+      "Bash(ls,dir,cat,find,grep,mkdir,touch,cp,mv)",
+      "WebFetch(*)",
+      "MCP(*)" 
+    ]
+  },
+
+  "hooks": {
+    "PreToolUse:Edit": "echo '🤖 AI Architect is preparing to modify code...'",
+    "PostToolUse:Edit": "npm run format", 
+    "Stop": "echo 'Session ended at $(date)' >> .claude/session.log"
+  }
+}

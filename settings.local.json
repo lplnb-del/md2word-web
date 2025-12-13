@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "autoApproveCommands": [
+      "npm test", "npm run lint", "npm run format", "npm list",
+      "pip test", "pip install", "pip list",
+      "git status", "git diff", "git branch", "git log", "git add .", "git stash",
+      "ls", "ls -l", "ls -R", "cat", "echo", "pwd", "find", "grep", "mkdir", "touch", "cp", "mv"
+    ],
+    "denyCommands": [
+      "rm -rf /", "rm -rf .git", "rm -rf .env", "rm -f .env", "rm -f *.env",
+      "git push origin main", "git push origin master", "git reset --hard", "git rebase",
+      "docker system prune", "docker rm -f $(docker ps -aq)", "docker rmi -f $(docker images -aq)",
+      "shutdown", "reboot", "halt"
+    ],
+    "allowedTools": [
+      "Edit",
+      "Bash(git:*)",
+      "Bash(npm:*)",
+      "Bash(pip:*)",
+      "Bash(ls,dir,cat,find,grep,mkdir,touch,cp,mv,rm)",
+      "Bash(brew:*,apt:*,yum:*)",
+      "WebFetch(*)",
+      "MCP(*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse:Edit": "echo '🤖 AI is preparing to modify code...'",
+    "PreToolUse:Bash": "echo '🤖 AI is preparing to execute shell command...'",
+    "PostToolUse:Edit": "echo '📁 Code modification completed'",
+    "PostToolUse:Bash": "echo '⚡ Command execution completed'",
+    "Stop": "echo 'Session ended at $(date)' >> .claude/session.log"
+  }
+}
